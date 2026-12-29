@@ -111,3 +111,16 @@ window.linkNorma = function (l) {
   return l;
 };
 window.MATERIE = { cost: "Diritto costituzionale", amm: "Diritto amministrativo e accesso", imm: "Immigrazione e asilo", pen: "Diritto penale (reati contro la PA)", min: "Ordinamento del Ministero dell'interno", ing: "Inglese B1", inf: "Informatica", log: "Logica e comprensione", sit: "Quesiti situazionali" };
+
+// Il Patto non è un testo unico: sono questi 10 atti UE, mostrati insieme.
+window.ePatto = function (n) { return /^(Direttiva|Regolamento) \(UE\) 2024\/13(46|47|48|49|50|51|52|56|58|59) /.test(n[1]); };
+window.gruppoNorma = function (n) {
+  if (window.ePatto(n)) return "Patto su migrazione e asilo (10 atti UE)";
+  return n[0] === "imm" ? "Immigrazione e asilo: le altre norme" : window.MATERIE[n[0]];
+};
+// Sezioni in ordine di peso stimato nella prova; dentro ciascuna, prima la priorità 1.
+(function () {
+  var sezioni = ["amm", "patto", "imm", "cost", "pen", "min", "inf"];
+  var posto = function (n) { return sezioni.indexOf(window.ePatto(n) ? "patto" : n[0]); };
+  window.NORME.sort(function (a, b) { return posto(a) - posto(b) || a[4] - b[4]; });
+})();

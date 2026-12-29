@@ -304,9 +304,10 @@
     var box = document.getElementById("elenco");
     function elenco() {
       var t = filtro.testo.toLowerCase(), out = "", ultima = "";
-      var scelte = window.NORME.filter(function (n) { return (!filtro.materia || n[0] === filtro.materia) && (!t || (n[1] + " " + n[3]).toLowerCase().indexOf(t) >= 0); });
+      var scelte = window.NORME.filter(function (n) { return (!filtro.materia || n[0] === filtro.materia) && (!t || (n[1] + " " + n[3] + " " + window.gruppoNorma(n)).toLowerCase().indexOf(t) >= 0); });
       scelte.forEach(function (n) {
-        if (n[0] !== ultima) { out += (ultima ? "</div>" : "") + "<h2>" + esc(MATERIE[n[0]]) + '</h2><div class="carta">'; ultima = n[0]; }
+        var gruppo = window.gruppoNorma(n);
+        if (gruppo !== ultima) { out += (ultima ? "</div>" : "") + "<h2>" + esc(gruppo) + '</h2><div class="carta">'; ultima = gruppo; }
         var url = window.linkNorma(n[2]);
         out += '<div class="norma"><input type="checkbox" aria-label="Studiata" data-k="' + esc(n[1]) + '"' + (stato.norme[n[1]] ? " checked" : "") + "><div>" + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(n[1]) + "</a>" : "<strong>" + esc(n[1]) + "</strong>") + ' <span class="etichetta p' + n[4] + '">priorità ' + n[4] + '</span><br><span class="muto">' + esc(n[3]) + "</span></div></div>";
       });
