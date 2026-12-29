@@ -1,6 +1,6 @@
 // Funziona anche senza rete: prima la rete (per avere gli aggiornamenti), poi la copia salvata.
-const CACHE = "c317-v1";
-const FILE = ["./", "index.html", "style.css", "app.js", "norme.js", "schede.js", "q-diritto.js", "q-amm-imm.js", "q-logica-sit.js", "manifest.webmanifest", "icona.svg", "norme-concorso-317.pdf"];
+const CACHE = "c317-v2";
+const FILE = ["./", "index.html", "style.css", "app.js", "norme.js", "schede.js", "q-diritto.js", "q-amm-imm.js", "q-logica-sit.js", "q-imm2.js", "q-amm2.js", "q-altri2.js","manifest.webmanifest", "icona.svg", "norme-concorso-317.pdf"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)).then(() => self.skipWaiting()));
