@@ -1,0 +1,11 @@
+{
+  "name": "Concorso 317 Interno - Codice F",
+  "short_name": "Concorso 317",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fa",
+  "theme_color": "#0b3d91",
+  "lang": "it",
+  "icons": [{ "src": "icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

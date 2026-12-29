@@ -1,0 +1,52 @@
+:root{--blu:#0b3d91;--blu2:#e8eefb;--testo:#16202e;--muto:#5d6a7e;--fondo:#f6f7fa;--carta:#fff;--riga:#d9dee8;--ok:#177a46;--okbg:#e4f5ec;--no:#b3261e;--nobg:#fbe9e7;--att:#8a5300;--attbg:#fdf1dc}
+@media (prefers-color-scheme:dark){:root{--blu:#8db0ff;--blu2:#1c2740;--testo:#e8ecf4;--muto:#9aa6ba;--fondo:#10141c;--carta:#181e29;--riga:#2c3547;--ok:#6fd3a0;--okbg:#14301f;--no:#ff9c93;--nobg:#3a1b19;--att:#f0c374;--attbg:#362a12}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--testo)}
+header{position:sticky;top:0;z-index:5;background:var(--carta);border-bottom:1px solid var(--riga);padding:.5rem 1rem;display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center}
+.marchio{font-weight:800;text-decoration:none;color:var(--blu);white-space:nowrap}
+.marchio span{font-weight:500;color:var(--muto);font-size:.85em}
+nav{display:flex;gap:.15rem;overflow-x:auto;max-width:100%}
+nav a{padding:.4rem .7rem;border-radius:.5rem;text-decoration:none;color:var(--testo);white-space:nowrap}
+nav a.qui{background:var(--blu2);color:var(--blu);font-weight:700}
+main{max-width:52rem;margin:0 auto;padding:1rem}
+footer{max-width:52rem;margin:2rem auto 0;padding:1rem;color:var(--muto);font-size:.85rem;border-top:1px solid var(--riga)}
+h1{font-size:1.5rem;line-height:1.25;margin:.4rem 0 .8rem}
+h2{font-size:1.15rem;margin:1.4rem 0 .5rem;color:var(--blu)}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+a{color:var(--blu)}
+.muto{color:var(--muto);font-size:.9rem}
+.carta{background:var(--carta);border:1px solid var(--riga);border-radius:.8rem;padding:1rem;margin:0 0 .8rem}
+.griglia{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}
+.griglia .carta{margin:0;text-decoration:none;color:var(--testo);display:block}
+.griglia a.carta:hover{border-color:var(--blu)}
+.numero{font-size:1.9rem;font-weight:800;color:var(--blu);line-height:1.1}
+.barra{height:.45rem;background:var(--riga);border-radius:1rem;overflow:hidden;margin:.45rem 0 .2rem}
+.barra i{display:block;height:100%;background:var(--blu)}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--blu);background:var(--blu);color:var(--carta);border-radius:.55rem;padding:.55rem 1rem;text-decoration:none;display:inline-block}
+button.chiaro,.btn.chiaro{background:transparent;color:var(--blu)}
+button:disabled{opacity:.45;cursor:default}
+.azioni{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.opzione{display:block;width:100%;text-align:left;margin:.45rem 0;background:var(--carta);color:var(--testo);border:1px solid var(--riga)}
+.opzione:hover:not(:disabled){border-color:var(--blu)}
+.opzione.scelta{border-color:var(--blu);background:var(--blu2)}
+.opzione.giusta{border-color:var(--ok);background:var(--okbg);opacity:1}
+.opzione.sbagliata{border-color:var(--no);background:var(--nobg);opacity:1}
+.spiega{border-left:4px solid var(--blu);padding:.4rem .8rem;background:var(--blu2);border-radius:0 .5rem .5rem 0}
+.avviso{border-left:4px solid var(--att);background:var(--attbg);padding:.5rem .8rem;border-radius:0 .5rem .5rem 0;margin:.6rem 0}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:.4rem 0}
+th,td{border:1px solid var(--riga);padding:.4rem .55rem;text-align:left;vertical-align:top}
+th{background:var(--blu2);color:var(--blu)}
+.testata{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center}
+.orologio{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.3rem}
+.orologio.poco{color:var(--no)}
+.palline{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0}
+.palline button{width:2.2rem;height:2.2rem;padding:0;background:var(--carta);color:var(--testo);border-color:var(--riga);font-size:.85rem}
+.palline button.data{background:var(--blu2);border-color:var(--blu)}
+.palline button.qui{outline:3px solid var(--blu)}
+.norma{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px solid var(--riga)}
+.norma input{margin-top:.35rem;width:1.1rem;height:1.1rem;flex:none}
+.etichetta{font-size:.72rem;border:1px solid var(--riga);border-radius:1rem;padding:0 .45rem;color:var(--muto);white-space:nowrap}
+.etichetta.p1{border-color:var(--no);color:var(--no)}
+input[type=search],select{font:inherit;padding:.5rem .7rem;border-radius:.55rem;border:1px solid var(--riga);background:var(--carta);color:var(--testo);max-width:100%}
+@media (max-width:30rem){nav{width:100%;justify-content:space-between;gap:0}nav a{padding:.35rem .3rem;font-size:.86rem}}
