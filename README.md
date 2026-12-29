@@ -3,7 +3,8 @@
 App di studio per il concorso RIPAM a 317 posti a tempo determinato del Ministero dell'interno, profilo **funzionari amministrativi (Codice F)**.
 
 - schede di studio per materia
-- quiz originali con spiegazione e ripasso degli errori
+- quiz originali con spiegazione e ripasso degli errori (949 quesiti)
+- un test separato per quasi ogni norma dell'elenco (94 su 96), anche dal piano settimanale
 - simulazioni da 40 quesiti in 60 minuti con il punteggio del bando
 - elenco delle norme con link ai testi ufficiali, anche in [PDF](norme-concorso-317.pdf)
 - piano di 10 settimane

@@ -11,18 +11,34 @@
   var RIPARTO = { amm: 7, imm: 7, cost: 4, pen: 3, min: 2, ing: 1, inf: 1, log: 7, sit: 8 };
   // Posti del codice F per regione (bando).
   var REGIONI = { "Calabria": 9, "Campania": 13, "Emilia-Romagna": 15, "Friuli-Venezia Giulia": 20, "Lazio": 18, "Liguria": 5, "Lombardia": 41, "Marche": 11, "Piemonte": 15, "Puglia": 16, "Sardegna": 6, "Sicilia": 25, "Toscana": 19, "Umbria": 2, "Veneto": 25 };
+  // Settimana: [date, cosa fare, norme della settimana (id di norme.js)]
   var PIANO = [
-    ["4-10 gen", "Costituzione: principi, diritti, Parlamento. Presenta la domanda su inPA."],
-    ["11-17 gen", "Costituzione: organi e autonomie. L. 241: principi, termini, responsabile."],
-    ["18-24 gen", "L. 241: partecipazione, semplificazione, invalidità. Accesso (scadenza domanda il 28)."],
-    ["25-31 gen", "D.P.R. 445, privacy, pubblico impiego. Fonti dell'immigrazione."],
-    ["1-7 feb", "Patto: procedura comune, screening, frontiera."],
-    ["8-14 feb", "Patto: competenza, qualifiche, accoglienza. Norme italiane del 2026."],
-    ["15-21 feb", "Reati contro la PA. Prima simulazione completa."],
-    ["22-28 feb", "Ministero dell'interno. Inglese e informatica."],
+    ["4-10 gen", "Costituzione: principi, diritti, Parlamento. Presenta la domanda su inPA.", "cost lc1-22 lc1-23"],
+    ["11-17 gen", "Costituzione: organi e autonomie. L. 241: principi, termini, responsabile.", "cost l87 l352 l400 l234 l86 lc2-22 l241"],
+    ["18-24 gen", "L. 241: partecipazione, semplificazione, invalidità. Accesso (scadenza domanda il 28).", "l241 dpr184 dlgs33 dm2022 cpa dpr1199 l182 l1-26 dlgs36"],
+    ["25-31 gen", "D.P.R. 445, privacy, pubblico impiego. Fonti dell'immigrazione.", "dpr445 gdpr dlgs196 dlgs101 dlgs51 dm2023 dlgs165 dpr62 dpr81 l190 dlgs39 dpr487 tui dpr394 ginevra cedu carta tfue l91 dl36"],
+    ["1-7 feb", "Patto: procedura comune, screening, frontiera.", "r1348 r1356 r1349 r1352 r1358 r463 r464 r2280"],
+    ["8-14 feb", "Patto: competenza, qualifiche, accoglienza. Norme italiane del 2026.", "r1351 r1347 dir1346 r1359 r1350 dir55 dl100 l145 dl168 l218 dlgs251 dlgs25 dlgs142 dl13 l47 dl113 dl130 dl20 dl133 l14 dl145 dl37 cgue"],
+    ["15-21 feb", "Reati contro la PA. Prima simulazione completa.", "cp l114 dl92 l69 l3-19 dlgs75 dir1021"],
+    ["22-28 feb", "Ministero dell'interno. Inglese e informatica.", "dlgs300 dpcm78 dpcm130 l121 tulps dpr180 dlgs139-00 tuel dlgs159 dlgs139-06 dlgs1-18 ccnl ccni cad eidas r1183 l90 nis2 aiact l132"],
     ["1-7 mar", "Ripasso degli errori, due simulazioni, situazionali."],
     ["8-14 mar", "Simulazioni a giorni alterni, novità normative, ripasso delle schede."]
   ];
+  var NORMA = {}; // id -> riga di norme.js
+  window.NORME.forEach(function (n) { NORMA[n[5]] = n; });
+  // Quesiti di ogni norma: i primi 600 sono elencati in norme-quiz.js, gli altri hanno l'id in sesta posizione.
+  var PER_NORMA = {};
+  window.NORME.forEach(function (n) {
+    var id = n[5], lista = [], presi = {};
+    function metti(m, i) { if (window.QUIZ[m][i] && !presi[m + i]) { presi[m + i] = 1; lista.push({ m: m, i: i }); } }
+    (window.QUIZ_NORME[id] || "").split(";").forEach(function (parte) {
+      var pezzi = parte.trim().split(/\s+/), m = pezzi.shift();
+      pezzi.forEach(function (p) { var e = p.split("-"); for (var i = +e[0]; i <= +e[e.length - 1]; i++) metti(m, i); });
+    });
+    ORDINE.forEach(function (m) { window.QUIZ[m].forEach(function (q, i) { if (q[5] === id) metti(m, i); }); });
+    PER_NORMA[id] = lista;
+  });
+  var daPagina = "norme", ultimaNorma = null; // per tornare dove si era dopo il test di una norma
 
   var stato = carica();
   function carica() {
@@ -53,11 +69,14 @@
     return { m: rif.m, i: rif.i, d: q[0], opz: opz, perche: q[4], scelta: null };
   }
   // Prima le domande mai viste, poi quelle sbagliate, poi le altre.
-  function pesca(m, n) {
-    var lista = mescola(tutti(m));
+  function ordina(lista) {
+    lista = mescola(lista);
     lista.sort(function (a, b) { return peso(a) - peso(b); });
-    return lista.slice(0, n);
+    return lista;
   }
+  function pesca(m, n) { return ordina(tutti(m)).slice(0, n); }
+  // Nella simulazione non entrano i quesiti aggiunti per le norme di priorità 3.
+  function daProva(r) { var n = NORMA[window.QUIZ[r.m][r.i][5]]; return !n || n[4] < 3; }
   function peso(r) {
     var k = chiave(r.m, r.i);
     if (!stato.viste[k]) return 0;
@@ -181,17 +200,26 @@
     allena(mescola(lista).slice(0, 20), "Ripasso errori", ripasso);
   }
 
+  // Test di una singola norma, a giri da 20.
+  function norma(id) {
+    if (!NORMA[id] || !PER_NORMA[id].length) { norme(); return; }
+    ultimaNorma = id;
+    var torna = daPagina === "piano" ? { href: "#/piano", testo: "Piano" } : { href: "#/norme", testo: "Norme" };
+    allena(ordina(PER_NORMA[id]).slice(0, 20), NORMA[id][1], function () { norma(id); }, torna);
+  }
+
   // Allenamento con correzione immediata.
-  function allena(rifs, titolo, ancora) {
+  function allena(rifs, titolo, ancora, torna) {
+    torna = torna || { href: "#/quiz", testo: "Materie" };
     var serie = rifs.map(prepara), n = 0, punti = 0, ok = 0;
     function mostra() {
       if (n >= serie.length) {
-        vista.innerHTML = "<h1>" + esc(titolo) + '</h1><div class="carta"><div class="numero">' + ok + "/" + serie.length + "</div>risposte migliori<p>Punteggio con le regole del bando: <strong>" + it(punti) + "</strong> su " + it(serie.length * 0.75) + '</p></div><div class="azioni"><button id="ancora">Altro giro</button><a class="btn chiaro" href="#/quiz">Materie</a></div>';
+        vista.innerHTML = "<h1>" + esc(titolo) + '</h1><div class="carta"><div class="numero">' + ok + "/" + serie.length + "</div>risposte migliori<p>Punteggio con le regole del bando: <strong>" + it(punti) + "</strong> su " + it(serie.length * 0.75) + '</p></div><div class="azioni"><button id="ancora">Altro giro</button><a class="btn chiaro" href="' + torna.href + '">' + torna.testo + "</a></div>";
         document.getElementById("ancora").onclick = ancora;
         return;
       }
       var q = serie[n];
-      var h = '<div class="testata"><span class="muto">' + esc(titolo) + " · " + (n + 1) + " di " + serie.length + '</span><a href="#/quiz">Esci</a></div><div class="carta"><p><strong>' + esc(q.d) + "</strong></p>";
+      var h = '<div class="testata"><span class="muto">' + esc(titolo) + " · " + (n + 1) + " di " + serie.length + '</span><a href="' + torna.href + '">Esci</a></div><div class="carta"><p><strong>' + esc(q.d) + "</strong></p>";
       q.opz.forEach(function (o, k) { h += '<button class="opzione" data-k="' + k + '">' + esc(o.t) + "</button>"; });
       h += '<div id="esito"></div></div>';
       vista.innerHTML = h;
@@ -224,7 +252,7 @@
     vista.innerHTML = '<h1>Simulazione completa</h1><div class="carta"><p>40 quesiti in 60 minuti: 25 sulle materie, 7 di logica, 8 situazionali. Punteggio come da bando. Come nella prova vera puoi cambiare risposta fino alla consegna.</p><p class="muto">La ripartizione dei 25 quesiti tra le materie è una stima: amministrativo 7, immigrazione 7, costituzionale 4, penale 3, Ministero 2, inglese 1, informatica 1.</p><button id="via">Inizia</button></div>';
     document.getElementById("via").onclick = function () {
       var qs = [];
-      SOGGETTO.concat(["log", "sit"]).forEach(function (m) { qs = qs.concat(pesca(m, RIPARTO[m]).map(prepara)); });
+      SOGGETTO.concat(["log", "sit"]).forEach(function (m) { qs = qs.concat(ordina(tutti(m).filter(daProva)).slice(0, RIPARTO[m]).map(prepara)); });
       prova = { qs: qs, n: 0, fine: Date.now() + 36e5 };
       timer = setInterval(ticchetta, 500);
       disegnaProva();
@@ -293,9 +321,19 @@
   }
 
   /* ---------- norme ---------- */
+  // "3 fatti, 1 da ripassare" per i quesiti di una norma.
+  function progresso(id) {
+    var fatti = 0, errati = 0;
+    PER_NORMA[id].forEach(function (r) { var k = chiave(r.m, r.i); if (stato.viste[k]) fatti++; if (stato.errori[k]) errati++; });
+    return fatti ? fatti + " fatti" + (errati ? ", " + errati + " da ripassare" : "") : "";
+  }
+  function bottoneTest(id) {
+    if (!PER_NORMA[id].length) return '<span class="muto">Senza test: testo ufficiale non trovato online</span>';
+    return '<a class="btn chiaro mini" href="#/norma/' + id + '">Test · ' + PER_NORMA[id].length + ' quesiti</a> <span class="muto">' + progresso(id) + "</span>";
+  }
   var filtro = { testo: "", materia: "" };
   function norme() {
-    var h = '<h1>Norme e leggi</h1><p class="muto">Testi ufficiali: Normattiva (vigente), EUR-Lex, ministeri. Spunta quelle studiate. Priorità 1 = da sapere bene.</p>';
+    var h = '<h1>Norme e leggi</h1><p class="muto">Testi ufficiali: Normattiva (vigente), EUR-Lex, ministeri. Spunta quelle studiate. Priorità 1 = da sapere bene. Sotto ogni norma c\'è il suo test.</p>';
     h += '<div class="azioni"><a class="btn" href="norme-concorso-317.pdf" target="_blank" rel="noopener">PDF con tutte le norme</a></div>';
     h += '<p><input type="search" id="cerca" placeholder="Cerca (es. 241, asilo, accesso)" value="' + esc(filtro.testo) + '"> <select id="materia"><option value="">Tutte le materie</option>';
     SOGGETTO.forEach(function (m) { if (window.NORME.some(function (n) { return n[0] === m; })) h += '<option value="' + m + '"' + (filtro.materia === m ? " selected" : "") + ">" + esc(MATERIE[m]) + "</option>"; });
@@ -309,7 +347,7 @@
         var gruppo = window.gruppoNorma(n);
         if (gruppo !== ultima) { out += (ultima ? "</div>" : "") + "<h2>" + esc(gruppo) + '</h2><div class="carta">'; ultima = gruppo; }
         var url = window.linkNorma(n[2]);
-        out += '<div class="norma"><input type="checkbox" aria-label="Studiata" data-k="' + esc(n[1]) + '"' + (stato.norme[n[1]] ? " checked" : "") + "><div>" + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(n[1]) + "</a>" : "<strong>" + esc(n[1]) + "</strong>") + ' <span class="etichetta p' + n[4] + '">priorità ' + n[4] + '</span><br><span class="muto">' + esc(n[3]) + "</span></div></div>";
+        out += '<div class="norma" id="n-' + n[5] + '"><input type="checkbox" aria-label="Studiata" data-k="' + esc(n[1]) + '"' + (stato.norme[n[1]] ? " checked" : "") + "><div>" + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(n[1]) + "</a>" : "<strong>" + esc(n[1]) + "</strong>") + ' <span class="etichetta p' + n[4] + '">priorità ' + n[4] + '</span><br><span class="muto">' + esc(n[3]) + "</span><br>" + bottoneTest(n[5]) + "</div></div>";
       });
       box.innerHTML = out ? out + "</div>" : "<p>Nessuna norma trovata.</p>";
       box.querySelectorAll("input[type=checkbox]").forEach(function (c) {
@@ -325,6 +363,14 @@
     var h = '<h1>Piano di 10 settimane</h1><p class="muto">4 gennaio - 14 marzo 2027. Ogni giorno: 90 minuti di studio, 30 di quiz, 30 di ripasso. La data della prova sarà pubblicata su inPA almeno 15 giorni prima.</p><div class="carta">';
     PIANO.forEach(function (p, i) {
       h += '<label class="norma"><input type="checkbox" data-k="' + i + '"' + (stato.piano[i] ? " checked" : "") + "><span><strong>Settimana " + (i + 1) + " · " + esc(p[0]) + "</strong><br>" + esc(p[1]) + "</span></label>";
+      if (!p[2]) return;
+      var ids = p[2].split(" ");
+      h += '<details class="settimana"' + (ids.indexOf(ultimaNorma) >= 0 ? " open" : "") + "><summary>Test sulle norme della settimana (" + ids.length + " norme)</summary><ul>";
+      ids.forEach(function (id) {
+        var titolo = esc(NORMA[id][1]);
+        h += '<li id="n-' + id + '">' + (PER_NORMA[id].length ? '<a href="#/norma/' + id + '">' + titolo + '</a> <span class="muto">' + PER_NORMA[id].length + " quesiti" + (progresso(id) ? " · " + progresso(id) : "") + "</span>" : titolo + ' <span class="muto">senza test</span>') + "</li>";
+      });
+      h += "</ul></details>";
     });
     h += "</div>";
     vista.innerHTML = h;
@@ -336,10 +382,18 @@
   /* ---------- instradamento ---------- */
   function vai() {
     var p = location.hash.replace(/^#\/?/, "").split("/");
-    var pagine = { "": oggi, schede: schede, quiz: quiz, ripasso: ripasso, simulazione: simulazione, norme: norme, piano: piano };
+    var pagine = { "": oggi, schede: schede, quiz: quiz, ripasso: ripasso, simulazione: simulazione, norme: norme, piano: piano, norma: norma };
+    if (p[0] !== "norma" && p[0] !== "norme" && p[0] !== "piano") ultimaNorma = null;
     (pagine[p[0]] || oggi)(p[1]);
-    document.querySelectorAll("#menu a").forEach(function (a) { a.classList.toggle("qui", a.getAttribute("href") === "#/" + p[0]); });
+    var voce = p[0] === "norma" ? daPagina : p[0];
+    document.querySelectorAll("#menu a").forEach(function (a) { a.classList.toggle("qui", a.getAttribute("href") === "#/" + voce); });
     window.scrollTo(0, 0);
+    if (p[0] === "norme" || p[0] === "piano") {
+      daPagina = p[0];
+      var riga = ultimaNorma && document.getElementById("n-" + ultimaNorma);
+      if (riga) riga.scrollIntoView({ block: "center" });
+      ultimaNorma = null;
+    }
   }
   window.addEventListener("hashchange", vai);
   window.addEventListener("beforeunload", function (e) { if (prova) { e.preventDefault(); e.returnValue = ""; } });
