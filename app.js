@@ -359,23 +359,38 @@
     document.getElementById("materia").onchange = function () { filtro.materia = this.value; elenco(); };
   }
 
+  // Un giorno del piano: norme con gli articoli da studiare, test e cosa ricordare.
+  var puntoPiano = null;
+  function giorno(g, chiaveGiorno) {
+    var h = '<section class="giorno"><h3>' + esc(g[0]) + " · " + esc(g[1]) + "</h3>";
+    g[2].forEach(function (v, j) {
+      var id = v[0];
+      h += '<div class="voce" data-p="' + chiaveGiorno + "-" + j + '"><strong>' + esc(NORMA[id][1]) + "</strong><ul>";
+      v[1].split("|").forEach(function (riga) {
+        h += (riga.charAt(0) === "★" ? '<li class="chiave">' : "<li>") + esc(riga) + "</li>";
+      });
+      h += "</ul>" + bottoneTest(id) + (progresso(id) ? ' <span class="muto">' + progresso(id) + "</span>" : "") + "</div>";
+    });
+    return h + '<p class="ricorda"><strong>Da ricordare:</strong> ' + esc(g[3]) + "</p></section>";
+  }
   function piano() {
-    var h = '<h1>Piano di 10 settimane</h1><p class="muto">4 gennaio - 14 marzo 2027. Ogni giorno: 90 minuti di studio, 30 di quiz, 30 di ripasso. La data della prova sarà pubblicata su inPA almeno 15 giorni prima.</p><div class="carta">';
+    var h = '<h1>Piano di 10 settimane</h1><p class="muto">4 gennaio - 14 marzo 2027. Ogni giorno: 90 minuti di studio, 30 di quiz, 30 di ripasso, più 15 di logica o situazionali e 10 di inglese. Prima di iniziare fai una simulazione a freddo, per vedere da dove parti. La data della prova sarà pubblicata su inPA almeno 15 giorni prima.</p>';
+    h += '<p class="muto">In ogni settimana apri «Giorno per giorno». In grassetto con ★ gli articoli chiave, da sapere bene: la priorità è una stima di studio, non è indicata nel bando.</p><div class="carta">';
+    var aperta = puntoPiano ? +puntoPiano.split("-")[0] : -1;
     PIANO.forEach(function (p, i) {
       h += '<label class="norma"><input type="checkbox" data-k="' + i + '"' + (stato.piano[i] ? " checked" : "") + "><span><strong>Settimana " + (i + 1) + " · " + esc(p[0]) + "</strong><br>" + esc(p[1]) + "</span></label>";
-      if (!p[2]) return;
-      var ids = p[2].split(" ");
-      h += '<details class="settimana"' + (ids.indexOf(ultimaNorma) >= 0 ? " open" : "") + "><summary>Test sulle norme della settimana (" + ids.length + " norme)</summary><ul>";
-      ids.forEach(function (id) {
-        var titolo = esc(NORMA[id][1]);
-        h += '<li id="n-' + id + '">' + (PER_NORMA[id].length ? '<a href="#/norma/' + id + '">' + titolo + '</a> <span class="muto">' + PER_NORMA[id].length + " quesiti" + (progresso(id) ? " · " + progresso(id) : "") + "</span>" : titolo + ' <span class="muto">senza test</span>') + "</li>";
-      });
-      h += "</ul></details>";
+      var giorni = window.DETTAGLIO[i];
+      h += '<details class="settimana"' + (i === aperta ? " open" : "") + "><summary>Giorno per giorno" + (p[2] ? ", con gli articoli" : "") + "</summary>";
+      giorni.forEach(function (g, d) { h += giorno(g, i + "-" + d); });
+      h += '<p class="muto">Sabato: ripasso degli errori della settimana' + (i === 7 ? " e una simulazione" : "") + ". Domenica: riposo.</p></details>";
     });
     h += "</div>";
     vista.innerHTML = h;
     vista.querySelectorAll("input").forEach(function (c) {
       c.onchange = function () { if (c.checked) stato.piano[c.dataset.k] = 1; else delete stato.piano[c.dataset.k]; salva(); };
+    });
+    vista.querySelectorAll('.voce a[href^="#/norma/"]').forEach(function (a) {
+      a.onclick = function () { puntoPiano = a.closest(".voce").dataset.p; };
     });
   }
 
@@ -383,16 +398,18 @@
   function vai() {
     var p = location.hash.replace(/^#\/?/, "").split("/");
     var pagine = { "": oggi, schede: schede, quiz: quiz, ripasso: ripasso, simulazione: simulazione, norme: norme, piano: piano, norma: norma };
-    if (p[0] !== "norma" && p[0] !== "norme" && p[0] !== "piano") ultimaNorma = null;
+    if (p[0] !== "norma" && p[0] !== "norme" && p[0] !== "piano") ultimaNorma = puntoPiano = null;
     (pagine[p[0]] || oggi)(p[1]);
     var voce = p[0] === "norma" ? daPagina : p[0];
     document.querySelectorAll("#menu a").forEach(function (a) { a.classList.toggle("qui", a.getAttribute("href") === "#/" + voce); });
     window.scrollTo(0, 0);
     if (p[0] === "norme" || p[0] === "piano") {
       daPagina = p[0];
-      var riga = ultimaNorma && document.getElementById("n-" + ultimaNorma);
+      var riga = p[0] === "piano"
+        ? puntoPiano && vista.querySelector('[data-p="' + puntoPiano + '"]')
+        : ultimaNorma && document.getElementById("n-" + ultimaNorma);
       if (riga) riga.scrollIntoView({ block: "center" });
-      ultimaNorma = null;
+      ultimaNorma = puntoPiano = null;
     }
   }
   window.addEventListener("hashchange", vai);

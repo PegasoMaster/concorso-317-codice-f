@@ -7,7 +7,7 @@ App di studio per il concorso RIPAM a 317 posti a tempo determinato del Minister
 - un test separato per quasi ogni norma dell'elenco (95 su 97), anche dal piano settimanale
 - simulazioni da 40 quesiti in 60 minuti con il punteggio del bando
 - elenco delle norme con link ai testi ufficiali, anche in [PDF](norme-concorso-317.pdf)
-- piano di 10 settimane
+- piano di 10 settimane, giorno per giorno, con gli articoli da studiare
 
 Funziona dal telefono e dal computer, anche offline dopo la prima visita. I progressi restano nel browser: non c'è registrazione e non viene inviato nulla.
 
