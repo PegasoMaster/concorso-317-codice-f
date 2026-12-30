@@ -18,7 +18,7 @@
     ["18-24 gen", "L. 241: partecipazione, semplificazione, invalidità. Accesso (scadenza domanda il 28).", "l241 dpr184 dlgs33 dm2022 cpa dpr1199 l182 l1-26 dlgs36"],
     ["25-31 gen", "D.P.R. 445, privacy, pubblico impiego. Fonti dell'immigrazione.", "dpr445 gdpr dlgs196 dlgs101 dlgs51 dm2023 dlgs165 dpr62 dpr81 l190 dlgs39 dpr487 tui dpr394 ginevra cedu carta tfue l91 dl36"],
     ["1-7 feb", "Patto: procedura comune, screening, frontiera.", "r1348 r1356 r1349 r1352 r1358 r463 r464 r2280"],
-    ["8-14 feb", "Patto: competenza, qualifiche, accoglienza. Norme italiane del 2026.", "r1351 r1347 dir1346 r1359 r1350 dir55 dl100 l145 dl168 l218 dlgs251 dlgs25 dlgs142 dl13 l47 dl113 dl130 dl20 dl133 l14 dl145 dl37 cgue"],
+    ["8-14 feb", "Patto: competenza, qualifiche, accoglienza. Norme italiane del 2026.", "r1351 r1347 dir1346 r1359 r1350 dir55 dl100 l145 dl168 l218 dlgs251 dlgs25 dpr21 dlgs142 dl13 l47 dl113 dl130 dl20 dl133 l14 dl145 dl37 cgue"],
     ["15-21 feb", "Reati contro la PA. Prima simulazione completa.", "cp l114 dl92 l69 l3-19 dlgs75 dir1021"],
     ["22-28 feb", "Ministero dell'interno. Inglese e informatica.", "dlgs300 dpcm78 dpcm130 l121 tulps dpr180 dlgs139-00 tuel dlgs159 dlgs139-06 dlgs1-18 ccnl ccni cad eidas r1183 l90 nis2 aiact l132"],
     ["1-7 mar", "Ripasso degli errori, due simulazioni, situazionali."],

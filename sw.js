@@ -1,5 +1,5 @@
 // Funziona anche senza rete: prima la rete (per avere gli aggiornamenti), poi la copia salvata.
-const CACHE = "c317-v4";
+const CACHE = "c317-v5";
 const FILE = ["./", "index.html", "style.css", "app.js", "norme.js", "schede.js", "q-diritto.js", "q-amm-imm.js", "q-logica-sit.js", "q-imm2.js", "q-amm2.js", "q-altri2.js", "q-norme1.js", "q-norme2.js", "q-norme3.js", "q-norme4.js", "q-norme5.js", "norme-quiz.js", "manifest.webmanifest", "icona.svg", "norme-concorso-317.pdf"];
 
 self.addEventListener("install", e => {
